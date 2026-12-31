@@ -180,7 +180,7 @@ $registry->registerTool($greetTool, $greetHandler);
 
 // Create and start server
 $server = new Server($protocol, $sessionManager, $logger);
-$transport = new StdioServerTransport();
+$transport = new StdioServerTransport($loop);
 $server->listen($transport);
 ```
 
@@ -224,8 +224,10 @@ Perfect for command-line tools and process-based communication:
 
 ```php
 use Mcp\Server\Transports\StdioServerTransport;
+use React\EventLoop\Loop;
 
-$transport = new StdioServerTransport();
+$loop = Loop::get();
+$transport = new StdioServerTransport($loop);
 $server->listen($transport);
 ```
 
@@ -284,13 +286,17 @@ $calculatorTool = Tool::make(
     name: 'calculator',
     description: 'Performs basic mathematical operations',
     inputSchema: [
-        'operation' => [
-            'type' => 'string',
-            'enum' => ['add', 'subtract', 'multiply', 'divide'],
-            'description' => 'The operation to perform'
+        'type' => 'object',
+        'properties' => [
+            'operation' => [
+                'type' => 'string',
+                'enum' => ['add', 'subtract', 'multiply', 'divide'],
+                'description' => 'The operation to perform',
+            ],
+            'a' => ['type' => 'number', 'description' => 'First number'],
+            'b' => ['type' => 'number', 'description' => 'Second number'],
         ],
-        'a' => ['type' => 'number', 'description' => 'First number'],
-        'b' => ['type' => 'number', 'description' => 'Second number']
+        'required' => ['operation', 'a', 'b'],
     ]
 );
 
@@ -946,7 +952,11 @@ final readonly class Calculator
 
 // Registration with automatic schema generation
 $schema = $schemaMapper->toJsonSchema(CalculatorRequest::class);
-$tool = Tool::make('calculator', 'Performs calculations', $schema);
+$tool = Tool::make(
+    name: 'calculator',
+    inputSchema: $schema,
+    description: 'Performs calculations',
+);
 $handler = new ClassHandler(
   $factory, 
   $schemaMapper, 
