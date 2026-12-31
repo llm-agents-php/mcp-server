@@ -158,9 +158,18 @@ $protocol = new Protocol(
 
 // Register a simple tool
 $greetTool = Tool::make(
-    'greet',
-    'Greets a person by name',
-    ['name' => ['type' => 'string', 'description' => 'Name to greet']],
+    name: 'greet',
+    inputSchema: [
+        'type' => 'object',
+        'properties' => [
+            'name' => [
+                'type' => 'string',
+                'description' => 'Name to greet',
+            ],
+        ],
+        'required' => [],
+    ],
+    description: 'Greets a person by name',
 );
 
 $greetHandler = new CallableHandler(function($args) {
